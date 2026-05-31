@@ -89,9 +89,14 @@ const introSpeaker = document.querySelector("#introSpeaker");
 const introTitle = document.querySelector("#introTitle");
 const introText = document.querySelector("#introText");
 const introSteps = document.querySelectorAll(".intro-steps span");
+const royalOmen = document.querySelector("#royalOmen");
+const royalCrown = document.querySelector("#royalCrown");
+const royalTitle = document.querySelector("#royalTitle");
+const royalText = document.querySelector("#royalText");
 
 let state = createEmptyState();
 let effectTimer = null;
+let royalTimer = null;
 let introStep = 0;
 
 const introScenes = [
@@ -255,7 +260,10 @@ function isFateCard(card) { return fates[card.rank]; }
 function isBondCard(card) { return ["J", "Q", "K"].includes(card.rank); }
 function isJoker(card) { return card.rank === "大王" || card.rank === "小王"; }
 function collectSpecial(card, eventZone, bonds) {
-  if (isJoker(card)) eventZone.push(card);
+  if (isJoker(card)) {
+    eventZone.push(card);
+    triggerRoyalOmen(card);
+  }
   if (isBondCard(card)) bonds.push(card);
 }
 
@@ -517,6 +525,27 @@ function triggerDrawEffect(type = "draw") {
     sparkField.innerHTML = "";
     effectTimer = null;
   }, 1100);
+}
+
+function triggerRoyalOmen(card) {
+  if (!royalOmen) return;
+  const isTrueKing = card.rank === "大王";
+  if (royalTimer) window.clearTimeout(royalTimer);
+  royalOmen.classList.remove("active", "true-king", "false-king");
+  void royalOmen.offsetWidth;
+  royalOmen.classList.add("active", isTrueKing ? "true-king" : "false-king");
+  royalOmen.setAttribute("aria-hidden", "false");
+  royalCrown.textContent = isTrueKing ? "♛" : "♜";
+  royalTitle.textContent = isTrueKing ? "大王 · 真王临朝" : "小王 · 伪冕夜行";
+  royalText.textContent = isTrueKing
+    ? "正统皇权入局，金玺落案，所有皇室线权重上升。"
+    : "伪王权现身，赤黑暗冕压境，幕后操盘者开始收网。";
+  triggerDrawEffect("reveal");
+  royalTimer = window.setTimeout(() => {
+    royalOmen.classList.remove("active");
+    royalOmen.setAttribute("aria-hidden", "true");
+    royalTimer = null;
+  }, 2100);
 }
 
 newGameBtn.addEventListener("click", startNewGame);
