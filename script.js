@@ -93,6 +93,7 @@ const royalOmen = document.querySelector("#royalOmen");
 const royalCrown = document.querySelector("#royalCrown");
 const royalTitle = document.querySelector("#royalTitle");
 const royalText = document.querySelector("#royalText");
+const duelOmen = document.querySelector("#duelOmen");
 
 let state = createEmptyState();
 let effectTimer = null;
@@ -130,6 +131,7 @@ function createEmptyState() {
     fateStageDone: false,
     bonds: [],
     eventZone: [],
+    dualRoyalShown: false,
     roster: [],
     log: [],
     started: false
@@ -262,7 +264,12 @@ function isJoker(card) { return card.rank === "大王" || card.rank === "小王"
 function collectSpecial(card, eventZone, bonds) {
   if (isJoker(card)) {
     eventZone.push(card);
-    triggerRoyalOmen(card);
+    if (hasDualKings(eventZone) && !state.dualRoyalShown) {
+      state.dualRoyalShown = true;
+      triggerDualRoyalOmen();
+    } else {
+      triggerRoyalOmen(card);
+    }
   }
   if (isBondCard(card)) bonds.push(card);
 }
@@ -369,6 +376,10 @@ function bondHint(card) {
 function makePrompt(game, mainInfo) {
   const f = game.fateCards.map(card => fates[card.rank][1]).join("、") || "无宿命";
   return `写作引子：一个身在${game.main.world}的${mainInfo[1]}，被${f}牵引入局。先写 TA 最想隐瞒的秘密，再写 TA 必须面对的第一场局。`;
+}
+
+function hasDualKings(eventZone) {
+  return eventZone.some(card => card.rank === "大王") && eventZone.some(card => card.rank === "小王");
 }
 
 function makeSavedPrompt(item) {
@@ -546,6 +557,23 @@ function triggerRoyalOmen(card) {
     royalOmen.setAttribute("aria-hidden", "true");
     royalTimer = null;
   }, 2100);
+}
+
+function triggerDualRoyalOmen() {
+  if (!duelOmen) return;
+  if (royalTimer) window.clearTimeout(royalTimer);
+  royalOmen.classList.remove("active", "true-king", "false-king");
+  royalOmen.setAttribute("aria-hidden", "true");
+  duelOmen.classList.remove("active");
+  void duelOmen.offsetWidth;
+  duelOmen.classList.add("active");
+  duelOmen.setAttribute("aria-hidden", "false");
+  triggerDrawEffect("reveal");
+  royalTimer = window.setTimeout(() => {
+    duelOmen.classList.remove("active");
+    duelOmen.setAttribute("aria-hidden", "true");
+    royalTimer = null;
+  }, 3400);
 }
 
 newGameBtn.addEventListener("click", startNewGame);
