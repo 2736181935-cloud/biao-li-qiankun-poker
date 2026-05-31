@@ -224,11 +224,13 @@ function addCurrentOc() {
   const mainInfo = identities[state.main.key];
   state.roster.push({
     id: state.roster.length + 1,
+    eraCard: state.eraCard,
     card: state.main,
     mainInfo,
     fates: [...state.fateCards],
     bonds: [...state.bonds],
-    events: [...state.eventZone]
+    events: [...state.eventZone],
+    deckLeft: state.deck.length
   });
   state.log.push(`已将第 ${state.roster.length} 名 OC 收录入群像名册。`);
   state.main = null;
@@ -361,6 +363,11 @@ function makePrompt(game, mainInfo) {
   return `写作引子：一个身在${game.main.world}的${mainInfo[1]}，被${f}牵引入局。先写 TA 最想隐瞒的秘密，再写 TA 必须面对的第一场局。`;
 }
 
+function makeSavedPrompt(item) {
+  const f = item.fates.map(card => fates[card.rank][1]).join("、") || "无宿命";
+  return `档案引子：一个身在${item.card.world}的${item.mainInfo[1]}，被${f}牵引入局。回看 TA 的秘密、阵营与第一场局。`;
+}
+
 function clearResult() {
   triggerDrawEffect("clear");
   state = createEmptyState();
@@ -378,12 +385,55 @@ function renderRoster() {
   }
   rosterList.innerHTML = state.roster.map(item => {
     const fateNames = item.fates.map(card => fates[card.rank][1]).join("、") || "无宿命";
-    return `<article class="roster-card">
+    return `<button class="roster-card" type="button" data-roster-id="${item.id}" aria-label="查看第 ${item.id} 人 ${item.mainInfo[1]} 的抽卡详情">
       <span>第 ${item.id} 人 · ${item.card.name}${item.card.rank}</span>
       <strong>${item.mainInfo[1]}</strong>
       <p>${item.card.world}。宿命：${fateNames}。</p>
-    </article>`;
+      <em>查看详情</em>
+    </button>`;
   }).join("");
+}
+
+function viewRosterDetail(id) {
+  const item = state.roster.find(entry => entry.id === id);
+  if (!item) return;
+  renderSavedOcDetail(item);
+  renderSavedCard(item.card);
+  rosterList.querySelectorAll(".roster-card").forEach(card => {
+    card.classList.toggle("active", Number(card.dataset.rosterId) === id);
+  });
+  triggerDrawEffect("roster");
+  document.querySelector(".oracle-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function renderSavedOcDetail(item) {
+  const fateMarkup = item.fates.length
+    ? item.fates.map(card => {
+      const fate = fates[card.rank];
+      return `<p><b>${card.name}${card.rank}</b> · ${fate[0]}【${fate[1]}】：${fate[2]}</p>`;
+    }).join("")
+    : "<p>该角色未绑定宿命札。</p>";
+
+  const bondMarkup = item.bonds.length
+    ? item.bonds.map(card => `<p><b>${card.name}${card.rank}</b> · ${bondName(card.rank)}：${bondHint(card)}</p>`).join("")
+    : "<p>该角色未翻出 J/Q/K，可按主身份自由补 NPC 羁绊。</p>";
+
+  resultScroll.innerHTML = `
+    <div class="result-list">
+      <article class="result-item"><span>群像档案</span><strong>第 ${item.id} 人 · ${item.card.name}${item.card.rank}</strong><p>这是已收录 OC 的抽卡详情。继续抽新角色不会覆盖此档案。</p></article>
+      <article class="result-item"><span>时代牌</span><strong>${item.eraCard ? formatEra(item.eraCard) : "未记录时代牌"}</strong><p>该角色入局时的时代背景。</p></article>
+      <article class="result-item"><span>主身份</span><strong>${item.card.name}${item.card.rank} · ${item.mainInfo[0]} ${item.mainInfo[1]}</strong><p>${item.card.world} / ${item.card.tone}。${item.mainInfo[2]}</p></article>
+      <article class="result-item"><span>宿命札</span><strong>${item.fates.length ? `${item.fates.length} 道命数` : "无宿命"}</strong>${fateMarkup}</article>
+      <article class="result-item"><span>羁绊区</span><strong>${item.bonds.length ? `${item.bonds.length} 张羁绊牌` : "未现羁绊牌"}</strong>${bondMarkup}</article>
+      <article class="result-item"><span>王权事件</span><strong>${formatEventText(item.events)}</strong><p>${makeSavedPrompt(item)}</p></article>
+      <article class="result-item"><span>收录记录</span><strong>收录时余牌 ${item.deckLeft} 张</strong><p>点击“抽主身份”可继续用当前余牌生成下一名群像角色。</p></article>
+    </div>`;
+}
+
+function renderSavedCard(card) {
+  mainCard.className = `revealed-card drawn ${card.color}`;
+  mainCard.setAttribute("aria-label", "群像名册中的主身份牌");
+  mainCard.innerHTML = `<div class="card-face card-front"><span class="card-suit">${card.symbol}</span><strong>${card.rank}</strong><small>${card.name}</small></div><div class="card-face card-reverse" aria-hidden="true"><img src="assets/card-back.svg" alt="" /><span>名册</span></div>`;
 }
 
 function updateControls() {
@@ -481,6 +531,11 @@ mainCard.addEventListener("keydown", event => {
     event.preventDefault();
     revealMainCard();
   }
+});
+rosterList.addEventListener("click", event => {
+  const card = event.target.closest(".roster-card");
+  if (!card) return;
+  viewRosterDetail(Number(card.dataset.rosterId));
 });
 enterBtn.addEventListener("click", enterExperience);
 introGate.addEventListener("click", event => {
