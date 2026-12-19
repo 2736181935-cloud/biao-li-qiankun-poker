@@ -1197,10 +1197,26 @@ body,.hero{background:#0c1422;color:#f8e8c8}
 .hero .card-stack .card-reverse{transform:rotateY(180deg) translateZ(1px)}
 @media(max-width:760px){.hero .draw-stage{grid-template-columns:1fr}}
 
-#mainCard .role-front{display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;gap:0;background:linear-gradient(150deg,#1c2b3c,#07101d);outline:1px solid #dfa654;outline-offset:-6px;color:#ffe5ad}
-#mainCard.red .role-front{background:linear-gradient(155deg,#54212b,#22101a)}
-.portrait{width:92%;aspect-ratio:1;background-image:url('assets/roles.png');background-size:400% 500%;box-shadow:0 0 0 1px #c99554;clip-path:inset(1% round 3px)}
-.role-rank,.role-name{font-family:Georgia,SimSun,serif;line-height:1.45;text-align:center;font-size:14px;letter-spacing:.06em}
+#mainCard .role-front{
+  --lacquer:#0a1429;
+  --light:#223858;
+  --silk:#415e89;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0;
+  background:radial-gradient(ellipse at 50% 40%,var(--light),var(--lacquer) 82%);
+  color:#efd399;outline:1px solid #cba165;outline-offset:-6px;
+}
+#mainCard.red .role-front{--lacquer:#270d16;--light:#64232b;--silk:#a9443b}
+.role-front::before,.role-front::after{
+  content:"";position:absolute;inset:10px;border:1px solid #d9b57855;border-radius:4px;
+}
+.role-front::after{
+  inset:14px;border:0;border-radius:0;
+  background:linear-gradient(currentColor,currentColor) center top / 22px 1px no-repeat,
+             linear-gradient(currentColor,currentColor) center bottom / 22px 1px no-repeat;
+}
+.portrait{display:block;width:92%;aspect-ratio:1;overflow:visible}
+.role-rank,.role-name{font-family:Georgia,SimSun,serif;line-height:1.45;text-align:center;font-size:14px;letter-spacing:.09em}
+.role-rank{font-weight:400}
 .role-name{font-size:clamp(14px,3.6vw,17px);font-weight:bold;letter-spacing:.03em}
 .hint-toggle{background:none;border:none;color:#ffda92;font-size:14px;padding:10px 4px;margin-left:6px;text-decoration:underline;text-underline-offset:4px}
 #stepHint{position:fixed;z-index:100;width:min(302px,calc(100vw - 20px));padding:14px 17px;border:1px solid #e8c58d99;border-radius:10px;box-shadow:0 8px 32px #03091466;backdrop-filter:blur(14px);background:rgba(13,26,44,.89);color:#fff5da;pointer-events:none;text-align:left;font-size:14px;line-height:1.65}
@@ -1217,3 +1233,5 @@ body,.hero{background:#0c1422;color:#f8e8c8}
 .play-step #addOcBtn:disabled,.play-step #addOcBtn[hidden],.mode-options[hidden]{display:none}
 .play-step #addOcBtn{display:block;margin:8px auto 0;background:none;border:0;font-size:14px;color:#e6c890;text-decoration:underline;text-underline-offset:4px;min-height:28px;padding:3px;letter-spacing:0}
 
+
+.role-name.long{font-size:clamp(12px,3.4vw,15px);letter-spacing:0}
