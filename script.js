@@ -84,11 +84,6 @@ const introGate = document.querySelector("#introGate");
 const enterBtn = document.querySelector("#enterBtn");
 const drawAura = document.querySelector("#drawAura");
 const sparkField = document.querySelector("#sparkField");
-const introCard = document.querySelector(".intro-card");
-const introSpeaker = document.querySelector("#introSpeaker");
-const introTitle = document.querySelector("#introTitle");
-const introText = document.querySelector("#introText");
-const introSteps = document.querySelectorAll(".intro-steps span");
 const royalOmen = document.querySelector("#royalOmen");
 const royalCrown = document.querySelector("#royalCrown");
 const royalTitle = document.querySelector("#royalTitle");
@@ -98,29 +93,6 @@ const duelOmen = document.querySelector("#duelOmen");
 let state = createEmptyState();
 let effectTimer = null;
 let royalTimer = null;
-let introStep = 0;
-
-const introScenes = [
-  {
-    speaker: "司命官",
-    title: "帘开，命牌入局。",
-    text: "此处不是寻常牌桌。你将用一副扑克牌，为原创角色抽出身世、表里世界、宿命牵连与宫廷江湖主线。",
-    action: "继续听令"
-  },
-  {
-    speaker: "掌灯侍女",
-    title: "先定世，再定身。",
-    text: "点“新开牌局”洗牌，再抽时代牌与主身份。红牌落在白昼朝堂，黑牌牵入暗夜江湖；J/Q/K 与大小王会自动变成羁绊和王权事件。",
-    action: "我明白了"
-  },
-  {
-    speaker: "檐下旧客",
-    title: "翻开它，写下 TA 的命。",
-    text: "主身份牌会先背面封存。点击牌面揭晓后，再抽宿命札，最后把这个 OC 加入群像名册。你可以反复开局，拼出一整卷宫廷江湖群像。",
-    action: "入局抽牌"
-  }
-];
-
 function createEmptyState() {
   return {
     deck: [],
@@ -174,6 +146,12 @@ function drawEra() {
   triggerDrawEffect("era");
   const card = state.deck.shift();
   state.eraCard = card;
+  mainCard.className = 'revealed-card';
+  mainCard.getAnimations().forEach(animation => animation.cancel());
+  mainCard.innerHTML = '<div class="card-face card-front"><img class="artwork" src="assets/arc-0.webp" alt=""></div>';
+  mainCard.setAttribute('aria-label','待抽牌');
+  mainCard.setAttribute('aria-label', '时代牌 ' + cardLabel(card));
+  dealAnimation(false);
   collectSpecial(card, state.eventZone, state.bonds);
   state.log.push(`时代牌：${cardLabel(card)}。`);
   renderResult();
@@ -189,7 +167,7 @@ function drawIdentity() {
     if (isIdentityCard(card)) {
       state.main = card;
       state.mainRevealed = false;
-      state.log.push(`主身份牌已抽出：${cardLabel(card)}，点击牌面揭晓结果。`);
+      state.log.push(`主身份牌已抽出，点击牌面揭晓结果。`);
       renderMainCard(card, false);
     } else {
       collectSpecial(card, state.eventZone, state.bonds);
@@ -220,6 +198,12 @@ function drawFateAndBonds() {
 
   const gained = state.fateCards.length - before;
   state.fateStageDone = true;
+  if (state.fateCards.length) {
+    const fate = state.fateCards[0];
+    mainCard.innerHTML = printCard(fate, fates[fate.rank][0]);
+    mainCard.setAttribute('aria-label', '宿命牌 ' + cardLabel(fate));
+    dealAnimation(false);
+  }
   state.log.push(`宿命/羁绊阶段翻出：${revealed.join("、") || "无牌"}；新增宿命 ${gained} 道。`);
   renderResult();
   updateControls();
@@ -324,7 +308,8 @@ function renderMainCard(card, revealed = true) {
   state.mainRevealed = revealed;
   mainCard.className = `revealed-card drawn ${card.color}${revealed ? "" : " flipped can-flip"}`;
   mainCard.setAttribute("aria-label", revealed ? "主身份牌已翻开" : "点击翻开主身份牌");
-  mainCard.innerHTML = `<div class="card-face card-front"><span class="card-suit">${card.symbol}</span><strong>${card.rank}</strong><small>${card.name}</small></div><div class="card-face card-reverse" aria-hidden="true"><img src="assets/card-back.svg" alt="" /><span>点击</span></div>`;
+  mainCard.innerHTML = printCard(card, identities[card.key][1]);
+  dealAnimation(mainCard.classList.contains("flipped"));
 }
 
 function revealMainCard() {
@@ -332,6 +317,7 @@ function revealMainCard() {
   triggerDrawEffect("reveal");
   state.mainRevealed = true;
   mainCard.classList.remove("flipped", "can-flip");
+  dealAnimation(false);
   mainCard.setAttribute("aria-label", "主身份牌已翻开");
   state.log.push(`主身份揭晓：${cardLabel(state.main)}。`);
   renderResult();
@@ -341,7 +327,9 @@ function revealMainCard() {
 function resetCurrentCard() {
   mainCard.className = "revealed-card";
   mainCard.setAttribute("aria-label", "点击翻开主身份牌");
-  mainCard.innerHTML = `<div class="card-face card-front"><span class="card-suit">?</span><strong>未抽</strong><small>主身份</small></div><div class="card-face card-reverse" aria-hidden="true"><img src="assets/card-back.svg" alt="" /><span>待揭</span></div>`;
+  mainCard.getAnimations().forEach(animation => animation.cancel());
+  mainCard.innerHTML = '<div class="card-face card-front"><img class="artwork" src="assets/arc-0.webp" alt=""></div>';
+  mainCard.setAttribute('aria-label','待抽牌');
 }
 
 function formatEra(card) {
@@ -452,10 +440,13 @@ function renderSavedOcDetail(item) {
 function renderSavedCard(card) {
   mainCard.className = `revealed-card drawn ${card.color}`;
   mainCard.setAttribute("aria-label", "群像名册中的主身份牌");
-  mainCard.innerHTML = `<div class="card-face card-front"><span class="card-suit">${card.symbol}</span><strong>${card.rank}</strong><small>${card.name}</small></div><div class="card-face card-reverse" aria-hidden="true"><img src="assets/card-back.svg" alt="" /><span>名册</span></div>`;
+  mainCard.innerHTML = printCard(card, identities[card.key][1]);
+  dealAnimation(mainCard.classList.contains("flipped"));
 }
 
 function updateControls() {
+  guideStep();
+  newGameBtn.disabled = !state.started;
   const started = state.started;
   eraBtn.disabled = !started || Boolean(state.eraCard);
   identityBtn.disabled = !started || !state.eraCard || Boolean(state.main);
@@ -490,31 +481,66 @@ function bindTabs() {
   });
 }
 
+const guideButton = document.querySelector('#guideButton');
+const nextStep = document.querySelector('#nextStep');
+const tip = document.querySelector('#tip');
+const guideKey = 'poker-intro-v3';
+let guideFocus;
+function openGuide() {
+  guideFocus = document.activeElement;
+  introGate.classList.remove('hidden');
+  document.querySelector('.shell').inert = true;
+  enterBtn.textContent = state.started ? '回到牌桌' : '洗牌开局';
+  enterBtn.focus({preventScroll:true});
+}
 function enterExperience() {
-  if (introStep < introScenes.length - 1) {
-    introStep += 1;
-    renderIntroScene();
-    return;
-  }
-  introGate.classList.add("hidden");
-  triggerDrawEffect("enter");
+  introGate.classList.add('hidden');
+  document.querySelector('.shell').inert = false;
+  try { localStorage.setItem(guideKey, 'seen'); } catch {}
+  if (!state.started) startNewGame();
+  (guideFocus === guideButton ? guideButton : nextStep).focus({preventScroll:true});
 }
-
-function renderIntroScene() {
-  const scene = introScenes[introStep];
-  introCard.classList.add("changing");
-  window.setTimeout(() => {
-    introSpeaker.textContent = scene.speaker;
-    introTitle.textContent = scene.title;
-    introText.textContent = scene.text;
-    enterBtn.textContent = scene.action;
-    introSteps.forEach((step, index) => {
-      step.classList.toggle("active", index === introStep);
-    });
-    introCard.classList.remove("changing");
-  }, 170);
+guideButton.addEventListener('click', openGuide);
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !introGate.classList.contains('hidden')) enterExperience();
+});
+function guideStep() {
+  const steps = [
+    [!state.started,'洗牌开局','先洗一副牌，为你的第一个角色定下时代。', startNewGame],
+    [!state.eraCard,'抽时代牌','第一张牌决定故事发生的时代。', drawEra],
+    [!state.main && !state.deck.some(isIdentityCard),'重新洗牌','牌堆中的身份牌已用完。新局会保留本页名册。', startNewGame],
+    [!state.main,'抽主身份','抽出一张身份牌。沿途遇到的人物牌和王牌会自动记下。', drawIdentity],
+    [!state.mainRevealed,'翻开身份牌','轻点牌背，看看你身处白昼朝堂还是暗夜江湖。', revealMainCard],
+    [!state.fateStageDone,'抽宿命与羁绊','再抽一次，为角色添上际遇与牵挂。', drawFateAndBonds],
+    [true,'收录角色','收进本页名册后，可以在同一时代继续抽下一位角色。',addCurrentOc]
+  ];
+  const [,label,help,action] = steps.find(step => step[0]);
+  nextStep.textContent = label;
+  nextStep.onclick = () => {
+    action();
+    const selected = state.fateStageDone ? 2 : state.main ? 1 : 0;
+    const result = resultScroll.querySelectorAll('.result-item')[selected];
+    resultScroll.scrollTop = result ? result.offsetTop - resultScroll.querySelector('.result-item').offsetTop : 0;
+  };
+  tip.textContent = help;
 }
-
+function printCard(card, caption) {
+  const art = {红桃:1,方块:2,梅花:3,黑桃:4}[card.name] || 0;
+  return `<div class="card-face card-front"><img class="artwork" src="assets/arc-${art}.webp" alt="">
+  <b class="index">${card.symbol} ${card.rank}</b><span class="card-title">${caption}</span></div>
+  <div class="card-face card-reverse" aria-hidden="true"><img src="assets/arc-0.webp" alt=""><span>点此翻牌</span></div>`;
+}
+function dealAnimation(faceDown) {
+  mainCard.getAnimations().forEach(animation => animation.cancel());
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const end = faceDown ? 180 : 0;
+  mainCard.animate([
+    {transform:'translate3d(-32px,28px,-120px) rotateZ(-13deg) rotateY(180deg)'},
+    {transform:'translate3d(10px,-24px,112px) rotateX(13deg) rotateY(180deg)',offset:.39},
+    {transform:'translate3d(0,-8px,72px) rotateY('+ (faceDown ? 180 : 72) +'deg)',offset:.68},
+    {transform:'translateZ(26px) rotateY('+end+'deg)'}
+  ],{duration:880,easing:'cubic-bezier(.25,.65,.32,1)'});
+}
 function triggerDrawEffect(type = "draw") {
   if (!drawAura || !sparkField) return;
   if (effectTimer) window.clearTimeout(effectTimer);
@@ -595,10 +621,10 @@ rosterList.addEventListener("click", event => {
   viewRosterDetail(Number(card.dataset.rosterId));
 });
 enterBtn.addEventListener("click", enterExperience);
-introGate.addEventListener("click", event => {
-  if (event.target === introGate && introStep >= introScenes.length - 1) enterExperience();
-});
-renderIntroScene();
+resetCurrentCard();
+let seenGuide = false;
+try { seenGuide = localStorage.getItem(guideKey) === 'seen'; } catch {}
+if (!seenGuide) openGuide();
 renderRuleCards();
 renderResult();
 renderRoster();

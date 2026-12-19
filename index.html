@@ -5,20 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>表里乾坤 · 扑克身世录</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=arc3" />
 </head>
 <body>
-  <div class="intro-gate" id="introGate" aria-label="开局引导">
-    <div class="intro-bg" aria-hidden="true"></div>
-    <div class="intro-card">
-      <span class="intro-kicker">表里乾坤</span>
-      <div class="intro-speaker" id="introSpeaker">司命官</div>
-      <h2 id="introTitle">帘开，命牌入局。</h2>
-      <p id="introText">此处不是寻常牌桌。你将用一副扑克牌，为原创角色抽出身世、表里世界、宿命牵连与宫廷江湖主线。</p>
-      <div class="intro-steps" aria-label="引导进度">
-        <span class="active"></span><span></span><span></span>
+  <div class="intro-gate hidden" id="introGate" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="guide">
+      <div class="fan" aria-hidden="true">
+        <img src="assets/arc-1.webp" alt=""><img src="assets/arc-3.webp" alt=""><img src="assets/arc-0.webp" alt="">
       </div>
-      <button class="intro-action" id="enterBtn" type="button">继续听令</button>
+      <div class="guide-copy">
+        <small>扑克身世录　/　初入牌局</small>
+        <h2 id="guideTitle">表里乾坤</h2>
+        <p>从一副扑克牌里，抽出一个人的一生。</p>
+        <ol>
+          <li><b>一　定时代</b>抽第一张牌，确定故事的背景。</li>
+          <li><b>二　揭身份</b>点牌背翻面。红牌入朝堂，黑牌入江湖。</li>
+          <li><b>三　续宿命</b>抽取际遇与羁绊，收录角色后可继续抽同一时代的其他人。</li>
+        </ol>
+        <button id="enterBtn" type="button">洗牌开局</button>
+      </div>
     </div>
   </div>
   <main class="shell">
@@ -73,6 +78,7 @@
           <span>单人古风宫廷江湖 OC 抽牌跑团</span>
           <strong>表里乾坤 · 扑克身世录</strong>
         </div>
+        <button id="guideButton" type="button">玩法指引</button>
         <div class="seal-row" aria-hidden="true">
           <span>表</span><span>里</span><span>命</span><span>局</span>
         </div>
@@ -86,11 +92,11 @@
           </div>
 
           <div class="draw-stage">
-            <div class="card-stack">
+            <div class="play-step"><div class="card-stack">
               <div class="draw-aura" id="drawAura" aria-hidden="true"></div>
               <div class="spark-field" id="sparkField" aria-hidden="true"></div>
-              <img src="assets/card-back.svg" alt="" class="card-back ghost ghost-one" />
-              <img src="assets/card-back.svg" alt="" class="card-back ghost ghost-two" />
+              <img src="assets/arc-0.webp" alt="" class="card-back ghost ghost-one" />
+              <img src="assets/arc-0.webp" alt="" class="card-back ghost ghost-two" />
               <article class="revealed-card" id="mainCard" role="button" tabindex="0" aria-label="点击翻开主身份牌">
                 <div class="card-face card-front">
                   <span class="card-suit">?</span>
@@ -98,13 +104,16 @@
                   <small>主身份</small>
                 </div>
                 <div class="card-face card-reverse" aria-hidden="true">
-                  <img src="assets/card-back.svg" alt="" />
+                  <img src="assets/arc-0.webp" alt="" />
                   <span>待揭</span>
                 </div>
               </article>
             </div>
 
-            <div class="result-scroll" id="resultScroll" aria-live="polite">
+            <p id="tip" aria-live="polite"></p>
+              <button type="button" id="nextStep">洗牌开局</button>
+            </div>
+            <div class="result-scroll"  id="resultScroll" aria-live="polite">
               <div class="empty-state">
                 <span>未启封</span>
                 <p>点击“新开牌局”洗牌，再依次抽时代、主身份、宿命/羁绊；也可以把当前角色加入群像名册。</p>
@@ -190,6 +199,6 @@
     </section>
   </main>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=arc3"></script>
 </body>
 </html>

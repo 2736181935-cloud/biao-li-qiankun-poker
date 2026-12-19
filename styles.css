@@ -1133,3 +1133,80 @@ button:disabled {
     transition-duration: .01ms !important;
   }
 }
+
+/* 星轨与山纹 */
+body,.hero{background:#0c1422;color:#f8e8c8}
+.hero{background:radial-gradient(ellipse at 25% 34%,#263954,#0d1726 57%,#0a111d)}
+.hero .ink-wash,.light-ribbon,.seal-row,.card-stack:before{display:none}
+.intro-gate{background:radial-gradient(ellipse at 26% 40%,#293a57,#121b2b 58%,#090f1c);overflow:auto;padding:4vw}
+.intro-gate .guide{width:min(980px,94vw);display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center}
+.fan{position:relative;display:grid;place-items:center;isolation:isolate;aspect-ratio:1}
+.fan img{position:absolute;width:55%;border-radius:5%;box-shadow:0 19px 44px #0008;transform:rotate(-17deg) translate(-36%,4%)}
+.fan img:nth-child(2){transform:rotate(17deg) translate(36%,4%)}
+.fan img:last-child{transform:translateY(-6%);z-index:2}
+.guide-copy{color:#e9ddc3;font-family:"Songti SC",SimSun,serif}
+.guide-copy h2{font-size:clamp(40px,6vw,78px);font-weight:500;letter-spacing:.1em;line-height:1.2;margin:12px 0;color:#ffe4a7}
+.guide-copy small{letter-spacing:.32em;color:#ddba78}
+.guide-copy>p{font-size:16px;line-height:1.75}
+.guide-copy ol{padding:0;list-style:none;margin:24px 0}
+.guide-copy li{padding:13px 0;border-top:1px solid #d9b67745;line-height:1.6;font-size:15px}
+.guide-copy li b{color:#ffdb99;margin-right:16px}
+#enterBtn,#nextStep{padding:13px 28px;border:1px solid #ffd998;background:linear-gradient(115deg,#ffe1a6,#d9a768);color:#231920;border-radius:5px;font-size:17px;font-weight:bold;letter-spacing:.12em;box-shadow:0 5px 20px #0003}
+#guideButton{margin-left:auto;border:1px solid #e6bd7880;background:transparent;color:#ffdfaa;border-radius:5px;white-space:nowrap;padding:9px 14px}
+#enterBtn:hover,#nextStep:hover{filter:brightness(1.12)}
+.hero .oracle-panel,.hero .codex-panel,.rule-board{background:#101e30ed;border:1px solid #bb97634d;box-shadow:0 18px 40px #0002}
+.hero .panel-heading h1{font-size:clamp(24px,2.8vw,40px);line-height:1.35}
+.hero .panel-heading{margin-bottom:12px}
+.hero .card-stack{min-height:374px;perspective:1100px}
+.hero .card-stack .ghost{animation:none;opacity:.7}
+.hero .card-stack .ghost-one{transform:rotate(-9deg) translate(-13%,1%)}
+.hero .card-stack .ghost-two{transform:rotate(9deg) translate(13%,1%)}
+.hero .revealed-card,.hero .card-back{width:min(55vw,222px);border-radius:12px}
+.hero #mainCard{animation:none;transition:transform .78s cubic-bezier(.2,.75,.2,1)}
+.hero #mainCard:focus-visible{outline:2px solid #ffcf8c;outline-offset:4px}
+#mainCard .card-face{padding:0;background:#112037;border-radius:12px;border:1px solid #ccad72;box-shadow:0 10px 28px #0008}
+.artwork{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.index,.card-title{position:absolute;color:#fff0bd;text-shadow:0 1px 4px #000;z-index:1}
+.index{top:8%;left:12%;font:600 20px Georgia,serif}
+.card-title{bottom:8%;font-size:17px;letter-spacing:.11em;line-height:1.6;background:#071528cc;border:1px solid #e8c88d8a;padding:4px 10px;border-radius:3px}
+#mainCard .card-reverse span{margin-top:76%;font-size:14px;padding:6px 10px;letter-spacing:.15em}
+.play-step{text-align:center;padding:0 6px 14px}
+#tip{font-size:14px;line-height:1.65;color:#e6d7ba;max-width:25em;margin:0 auto 10px}
+.hero .draw-stage{display:grid;grid-template-columns:minmax(245px,1fr) minmax(245px,1fr);align-items:start;gap:16px}
+.hero .result-scroll{background:#0914239c;max-height:500px;overflow:auto}
+.hero .result-item{background:#17263a;border-color:#caa76b4d}
+.hero .controls{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.hero .controls button{min-height:36px;font-size:14px;padding:8px 12px;background:#24364a;color:#f5deb0;border:1px solid #d5bc8059}
+.hero .controls #eraBtn,.hero .controls #identityBtn,.hero .controls #fateBtn{display:none}
+.hero .controls #addOcBtn:disabled{display:none}
+.hero .controls #newGameBtn small{display:none}
+.hero .controls #newGameBtn:disabled{display:none}
+@media(max-width:1100px){.hero .hero-grid{grid-template-columns:1fr}}
+@media(max-width:680px){
+  .intro-gate{padding:22px 6vw;place-items:start center}
+  .intro-gate .guide{grid-template-columns:1fr;gap:14px;width:100%;margin:auto}
+  .fan{width:min(57vw,29svh);margin:auto}
+  .guide-copy{text-align:center}.guide-copy h2{margin:5px 0;font-size:40px}
+  .guide-copy>p{margin:7px 0;font-size:14px}.guide-copy ol{text-align:left;margin:12px 0}
+  .guide-copy li{font-size:14px;padding:8px 0}.guide-copy li b{margin-right:8px}
+  .hero .draw-stage{grid-template-columns:1fr}
+  .hero .card-stack{min-height:min(91vw,330px)}
+  .hero .topbar{display:flex;flex-wrap:wrap;gap:8px}.hero .brand-copy strong{font-size:17px}
+  .hero .brand-copy span,.hero .brand-mark{display:none}
+  .hero .oracle-panel{padding:14px}.hero .panel-heading p{display:none}
+  .hero .result-scroll{max-height:390px}
+  .hero .revealed-card,.hero .card-back{width:min(51vw,195px)}
+  .hero .panel-heading h1{font-size:22px}
+}
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{animation:none!important;transition:none!important}}
+
+.hero .quick-grid article{background:linear-gradient(115deg,#203751,#131f30)}
+.hero .controls{order:4}
+.hero .controls button{width:auto}
+.hero .controls:has(#eraBtn:disabled) #addOcBtn:not(:disabled){opacity:.95}
+.hero .controls:has(#fateBtn:disabled) #addOcBtn{display:none}
+.hero .controls:has(#newGameBtn:disabled) #clearBtn{display:none}
+.hero .panel-heading{padding-bottom:0}
+.hero .card-stack .card-front{transform:translateZ(1px)}
+.hero .card-stack .card-reverse{transform:rotateY(180deg) translateZ(1px)}
+@media(max-width:760px){.hero .draw-stage{grid-template-columns:1fr}}
