@@ -1214,7 +1214,16 @@ body,.hero{background:#0c1422;color:#f8e8c8}
   background:linear-gradient(currentColor,currentColor) center top / 22px 1px no-repeat,
              linear-gradient(currentColor,currentColor) center bottom / 22px 1px no-repeat;
 }
-.portrait{display:block;width:92%;aspect-ratio:1;overflow:visible}
+.portrait{position:relative;display:block;width:92%;aspect-ratio:1}
+.portrait svg{display:block;width:100%;height:100%}
+.figure{
+  position:absolute;inset:18%;
+  background-image:url('assets/silhouettes.png');
+  background-size:400% 500%;
+  background-repeat:no-repeat;
+  mix-blend-mode:screen;
+  clip-path:inset(1.25% 1% 1% 1%);
+}
 .role-rank,.role-name{font-family:Georgia,SimSun,serif;line-height:1.45;text-align:center;font-size:14px;letter-spacing:.09em}
 .role-rank{font-weight:400}
 .role-name{font-size:clamp(14px,3.6vw,17px);font-weight:bold;letter-spacing:.03em}
