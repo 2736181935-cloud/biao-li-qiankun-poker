@@ -766,22 +766,8 @@ button { cursor: pointer; }
   outline: none;
 }
 .revealed-card.can-flip { cursor: pointer; }
-.revealed-card.can-flip:hover,
-.revealed-card.can-flip:focus-visible {
-  filter: brightness(1.14) drop-shadow(0 0 28px rgba(255,228,161,.42));
-  transform: translateZ(32px) rotateY(180deg) translateY(-4px);
-}
-.revealed-card.flipped { transform: translateZ(26px) rotateY(180deg); }
-.revealed-card.drawn { animation: revealCard .84s cubic-bezier(.2,.9,.2,1); }
-.revealed-card.flipped.drawn { animation: dealFacedown .84s cubic-bezier(.2,.9,.2,1); }
-@keyframes revealCard {
-  0% { transform: rotateY(75deg) scale(.88); opacity: .2; }
-  100% { transform: rotateY(0) scale(1); opacity: 1; }
-}
-@keyframes dealFacedown {
-  0% { transform: rotateY(255deg) scale(.88); opacity: .2; }
-  100% { transform: translateZ(26px) rotateY(180deg) scale(1); opacity: 1; }
-}
+.revealed-card.can-flip:hover .covered,
+.revealed-card.can-flip:focus-visible .covered {border-color:#ffda81;outline:2px solid #ffda81;outline-offset:3px}
 .card-face {
   position: absolute;
   inset: 0;
@@ -1162,7 +1148,7 @@ body,.hero{background:#0c1422;color:#f8e8c8}
 .hero .card-stack .ghost-one{transform:rotate(-9deg) translate(-13%,1%)}
 .hero .card-stack .ghost-two{transform:rotate(9deg) translate(13%,1%)}
 .hero .revealed-card,.hero .card-back{width:min(55vw,222px);border-radius:12px}
-.hero #mainCard{animation:none;transition:transform .78s cubic-bezier(.2,.75,.2,1)}
+.hero #mainCard{animation:none;transition:none}
 .hero #mainCard:focus-visible{outline:2px solid #ffcf8c;outline-offset:4px}
 #mainCard .card-face{padding:0;background:#112037;border-radius:12px;border:1px solid #ccad72;box-shadow:0 10px 28px #0008}
 .artwork{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -1210,3 +1196,24 @@ body,.hero{background:#0c1422;color:#f8e8c8}
 .hero .card-stack .card-front{transform:translateZ(1px)}
 .hero .card-stack .card-reverse{transform:rotateY(180deg) translateZ(1px)}
 @media(max-width:760px){.hero .draw-stage{grid-template-columns:1fr}}
+
+#mainCard .role-front{display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;gap:0;background:linear-gradient(150deg,#1c2b3c,#07101d);outline:1px solid #dfa654;outline-offset:-6px;color:#ffe5ad}
+#mainCard.red .role-front{background:linear-gradient(155deg,#54212b,#22101a)}
+.portrait{width:92%;aspect-ratio:1;background-image:url('assets/roles.png');background-size:400% 500%;box-shadow:0 0 0 1px #c99554;clip-path:inset(1% round 3px)}
+.role-rank,.role-name{font-family:Georgia,SimSun,serif;line-height:1.45;text-align:center;font-size:14px;letter-spacing:.06em}
+.role-name{font-size:clamp(14px,3.6vw,17px);font-weight:bold;letter-spacing:.03em}
+.hint-toggle{background:none;border:none;color:#ffda92;font-size:14px;padding:10px 4px;margin-left:6px;text-decoration:underline;text-underline-offset:4px}
+#stepHint{position:fixed;z-index:100;width:min(302px,calc(100vw - 20px));padding:14px 17px;border:1px solid #e8c58d99;border-radius:10px;box-shadow:0 8px 32px #03091466;backdrop-filter:blur(14px);background:rgba(13,26,44,.89);color:#fff5da;pointer-events:none;text-align:left;font-size:14px;line-height:1.65}
+#stepHint strong{color:#ffdc9b;font-size:15px}
+#stepHint p{margin:5px 0 0}
+.guide-copy .learn{font-size:13px;color:#e6c890}
+.hero #modeHelp{font-size:13px;color:#ffda92;background:transparent;border:none;text-decoration:underline}
+.hero .controls #addOcBtn{letter-spacing:0}
+#nextStep{padding-inline:16px;letter-spacing:.04em}
+@media(max-width:380px){#nextStep{font-size:15px;padding-inline:10px}.hint-toggle{font-size:13px}}
+
+.mode-options{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0 0;font-size:14px}
+.mode-options .toggle-line{margin:0;padding:4px;cursor:help;min-height:30px}
+.play-step #addOcBtn:disabled,.play-step #addOcBtn[hidden],.mode-options[hidden]{display:none}
+.play-step #addOcBtn{display:block;margin:8px auto 0;background:none;border:0;font-size:14px;color:#e6c890;text-decoration:underline;text-underline-offset:4px;min-height:28px;padding:3px;letter-spacing:0}
+

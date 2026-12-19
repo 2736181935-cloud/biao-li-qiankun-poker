@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>表里乾坤 · 扑克身世录</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="styles.css?v=arc3" />
+  <link rel="stylesheet" href="styles.css?v=roles6" />
 </head>
 <body>
   <div class="intro-gate hidden" id="introGate" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
@@ -20,8 +20,9 @@
         <ol>
           <li><b>一　定时代</b>抽第一张牌，确定故事的背景。</li>
           <li><b>二　揭身份</b>点牌背翻面。红牌入朝堂，黑牌入江湖。</li>
-          <li><b>三　续宿命</b>抽取际遇与羁绊，收录角色后可继续抽同一时代的其他人。</li>
+          <li><b>三　续宿命</b>抽取际遇与羁绊，收录后可再抽一人。</li>
         </ol>
+        <p class="learn">悬停在牌背或按钮上查看玩法。手机点「这一步？」。</p>
         <button id="enterBtn" type="button">洗牌开局</button>
       </div>
     </div>
@@ -112,6 +113,12 @@
 
             <p id="tip" aria-live="polite"></p>
               <button type="button" id="nextStep">洗牌开局</button>
+              <button type="button" id="helpToggle" class="hint-toggle" aria-controls="stepHint" aria-expanded="false">这一步？</button>
+              <div class="mode-options"><label class="toggle-line">
+              <input type="checkbox" id="dramaMode" checked />
+              <span>强剧情模式</span>
+            </label><button type="button" id="modeHelp" aria-controls="stepHint" aria-expanded="false">模式说明</button></div>
+            <button class="secondary-action" id="addOcBtn" type="button">跳过宿命，直接收录</button>
             </div>
             <div class="result-scroll"  id="resultScroll" aria-live="polite">
               <div class="empty-state">
@@ -129,12 +136,9 @@
             <button class="secondary-action" id="eraBtn" type="button">抽时代牌</button>
             <button class="secondary-action" id="identityBtn" type="button">抽主身份</button>
             <button class="secondary-action" id="fateBtn" type="button">抽宿命/羁绊</button>
-            <button class="secondary-action" id="addOcBtn" type="button">加入群像角色</button>
-            <button class="icon-action" id="clearBtn" type="button" title="清空本局" aria-label="清空本局">↺</button>
-            <label class="toggle-line">
-              <input type="checkbox" id="dramaMode" checked />
-              <span>强剧情模式</span>
-            </label>
+
+            <button class="icon-action" id="clearBtn" type="button" aria-label="清空本局">↺</button>
+
           </div>
         </section>
 
@@ -199,6 +203,7 @@
     </section>
   </main>
 
-  <script src="script.js?v=arc3"></script>
+  <aside id="stepHint" role="tooltip" hidden><strong></strong><p></p></aside>
+  <script src="script.js?v=roles6"></script>
 </body>
 </html>
